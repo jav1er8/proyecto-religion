@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El camino del samaritano – Juego</title>
+<style>
+body{font-family:Verdana,Arial,sans-serif;max-width:720px;margin:0 auto;padding:16px;background:#fff8ea;color:#222;line-height:1.5}
+h1{color:#7a4a12;font-size:1.5em}
+.box{background:#fff;border:2px solid #ecd6a8;border-radius:14px;padding:14px 18px;margin:12px 0}
+button{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;font-size:1em;border-radius:10px;border:2px solid #d89a3c;background:#fff6e5;cursor:pointer}
+button:hover:not(:disabled){background:#ffe7bd}
+button.ok{background:#c9efc9;border-color:#3a9a4a}button.bad{background:#ffd3d3;border-color:#c33}
+.fb{margin-top:8px;font-weight:bold}.bar{height:14px;background:#eee;border-radius:7px;overflow:hidden}
+.bar div{height:100%;background:#4a9a5a;width:0;transition:width .4s}
+.tab{display:inline-block;width:auto;margin-right:6px}
+.hearts{font-size:1.4em}
+</style></head><body>
+<h1>🌄 El camino de Jericó: ¿cómo me hago prójimo?</h1>
+<div id="app"></div>
+<script>
+// Parte 1: ordenar la historia ; Parte 2: escenarios actuales ; Parte 3: quiz
+const orden=["Un hombre baja de Jerusalén a Jericó","Unos bandidos lo asaltan y lo dejan herido","Pasa un sacerdote y da un rodeo","Pasa un levita y también pasa de largo","Un samaritano siente compasión y lo cura","El samaritano lo lleva a la posada y paga"];
+const escenarios=[
+{t:"En el recreo, un niño nuevo está solo y no habla el idioma. ¿Qué haces?",o:[["Le invito a jugar con mi grupo y le enseño palabras.",1],["Me río con los demás porque no entiende.",0],["Miro a otro lado: seguro que alguien lo ayudará.",0]],f:"Acercarse, como el samaritano, es hacerse prójimo."},
+{t:"A una compañera se le caen todos los libros por el pasillo y todos tienen prisa. ¿Qué haces?",o:[["Sigo mi camino: voy con prisa.",0],["Me paro y le ayudo a recogerlos.",1],["Le hago una foto para reírme.",0]],f:"Una ayuda pequeña también cuenta. ¡No es excusa tener prisa!"},
+{t:"En un chat de clase se burlan de un compañero. ¿Qué haces?",o:[["Pongo un 'jaja' para no llevar la contraria.",0],["Defiendo a mi compañero, no sigo la burla y aviso a un adulto.",1],["Silencio el chat y no hago nada.",0]],f:"Pasar de largo también es una decisión. Ayudar puede ser avisar a un adulto."},
+{t:"Un vecino mayor lleva muchas bolsas por la escalera. ¿Qué haces?",o:[["Le ofrezco ayuda con las bolsas.",1],["Pienso que no es mi problema.",0],["Le digo que se dé prisa porque estorba.",0]],f:"Ofrecer ayuda a quien la necesita es ser prójimo."}
+];
+const quiz=[
+{q:"¿Quién ayudó al herido?",o:["El sacerdote","El levita","El samaritano"],c:2},
+{q:"¿Qué sintió el samaritano al verlo?",o:["Compasión","Miedo","Enfado"],c:0},
+{q:"¿Qué respondió Jesús a «¿quién es mi prójimo?»",o:["Solo tu familia","El que se acerca y ayuda","Solo los de tu pueblo"],c:1},
+{q:"¿Qué dijo Jesús al final?",o:["«Vete a casa»","«Haz lo que quieras»","«Ve y haz tú lo mismo»"],c:2},
+{q:"¿En qué libro de la Biblia está la parábola?",o:["Evangelio de Lucas","Génesis","Salmos"],c:0}];
+const app=document.getElementById('app');let pts=0;
+function el(h){app.innerHTML=h}
+function inicio(){pts=0;el(`<div class="box"><p>Tres pruebas para convertirte en un <b>buen samaritano</b>:</p><ol><li>Ordena la historia</li><li>Decide qué harías hoy</li><li>Quiz final</li></ol><button onclick="p1()">▶ Empezar</button></div>`)}
+let sel=[];
+function p1(){sel=[];draw1()}
+function draw1(){
+ const rest=orden.map((t,i)=>[t,i]).filter(([t,i])=>!sel.includes(i)).sort((a,b)=>(a[0].length*7+a[1]*3)%5-(b[0].length*7+b[1]*3)%5);
+ el(`<div class="box"><b>Prueba 1.</b> Pulsa las frases en el orden en que ocurren (paso ${sel.length+1} de 6).<div class="bar"><div style="width:${sel.length/6*100}%"></div></div>
+ <ol>${sel.map(i=>`<li>✅ ${orden[i]}</li>`).join('')}</ol><div id="fb" class="fb"></div>
+ ${rest.map(([t,i])=>`<button onclick="pick(${i})">${t}</button>`).join('')}</div>`)}
+function pick(i){
+ if(i===sel.length){sel.push(i);pts++;if(sel.length===6){el(`<div class="box">🎉 ¡Historia ordenada!<button onclick="p2(0)">Siguiente prueba ▶</button></div>`);return}draw1()}
+ else{draw1();document.getElementById('fb').textContent='❌ Ese no es el siguiente paso. ¡Piénsalo otra vez!'}}
+function p2(n){
+ if(n>=escenarios.length){return p3(0)}
+ const s=escenarios[n];
+ el(`<div class="box"><b>Prueba 2.</b> Escenario ${n+1}/${escenarios.length}<p>${s.t}</p>${s.o.map((o,i)=>`<button onclick="ans2(${n},${i},this)">${o[0]}</button>`).join('')}<div class="fb" id="fb"></div></div>`)}
+function ans2(n,i,b){
+ const s=escenarios[n];const ok=s.o[i][1];
+ document.querySelectorAll('button').forEach(x=>x.disabled=true);
+ b.classList.add(ok?'ok':'bad');if(ok)pts++;
+ document.getElementById('fb').innerHTML=(ok?'💚 ¡Muy bien! ':'🤔 Piénsalo: ')+s.f+`<button onclick="p2(${n+1})">Siguiente ▶</button>`}
+function p3(n){
+ if(n>=quiz.length)return fin();
+ const q=quiz[n];
+ el(`<div class="box"><b>Prueba 3.</b> Pregunta ${n+1}/${quiz.length}<p>${q.q}</p>${q.o.map((o,i)=>`<button onclick="ans3(${n},${i},this)">${o}</button>`).join('')}<div class="fb" id="fb"></div></div>`)}
+function ans3(n,i,b){
+ const ok=i===quiz[n].c;
+ document.querySelectorAll('button').forEach(x=>x.disabled=true);
+ b.classList.add(ok?'ok':'bad');if(ok)pts++;
+ document.getElementById('fb').innerHTML=(ok?'✅ ¡Correcto!':'❌ Era: '+quiz[n].o[quiz[n].c])+`<button onclick="p3(${n+1})">Siguiente ▶</button>`}
+function fin(){
+ const max=6+escenarios.length+quiz.length;
+ const m=pts>=max*0.85?'🏅 ¡Eres un auténtico buen samaritano!':pts>=max*0.6?'👍 ¡Vas muy bien! Repasa la historia y vuelve a intentarlo.':'📖 Lee de nuevo la parábola y prueba otra vez.';
+ el(`<div class="box"><h2>Puntuación: ${pts} / ${max}</h2><p>${m}</p><p><i>«Ve y haz tú lo mismo.»</i></p><button onclick="inicio()">🔁 Jugar otra vez</button></div>`)}
+inicio();
+</script></body></html>
